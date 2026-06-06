@@ -7,7 +7,7 @@ export const STORAGE_KEYS = {
     VEHICLES: 'pranApp_vehicles',
     ITEMS: 'pranApp_items',
     // NEW KEY FOR LOGGED IN USER
-    LOGGED_IN_USER: 'pranApp_loggedInUser' 
+    LOGGED_IN_USER: 'pranApp_loggedInUser'
 };
 
 // --- User Credentials for Login ---
@@ -38,10 +38,10 @@ function saveData(key, data) {
 
 // Main function to initialize Local Storage (Exported for script.js)
 export function initializeLocalStorage() {
-    
+
     // Set a default user for the mock job entry (using the new admin)
     const defaultUser = USER_CREDENTIALS[0] || { staffId: '000000', name: 'System Admin' };
-    
+
     if (!localStorage.getItem(STORAGE_KEYS.JOBS)) {
         const mockJob = {
             sl: 1,
@@ -52,12 +52,12 @@ export function initializeLocalStorage() {
             designation: 'Sub Assistant Manager',
             vehicleCode: '1124',
             vehicleRegNo: 'DHAKA METRO-AU-13-1124',
-            itemCode: '47501', 
+            itemCode: '47501',
             itemName: 'STAYSAFE Belt Type Napkin_10PcsX24',
             ctnQty: 5,
             factor: 24,
             rate: 52.85,
-            amount: (5 * 24 * 52.85).toFixed(2), 
+            amount: (5 * 24 * 52.85).toFixed(2),
             reason: 'Excess Delivery',
             // ADDED: Default entered by info
             enteredByStaffId: defaultUser.staffId,
@@ -65,8 +65,9 @@ export function initializeLocalStorage() {
         };
         localStorage.setItem(STORAGE_KEYS.JOBS, JSON.stringify([mockJob]));
     }
-    
+
     // Initialize staff, vehicles, and items if empty (to keep user-added data)
+    if (!localStorage.getItem(STORAGE_KEYS.STAFF)) {
     saveData(STORAGE_KEYS.STAFF, [
     { staffId: '60313', name: 'Md.Habibullah Habib', designation: 'Sub Assistant Manager' },
     { staffId: '106668', name: 'Md. Shamim P.K', designation: 'Sub Assistant Manager' },
@@ -93,7 +94,9 @@ export function initializeLocalStorage() {
     { staffId: 'P0006907', name: 'Md Rajib', designation: 'Store Boy' },
     { staffId: 'P0007002', name: 'Azizur Rahman', designation: 'Store Boy' },
     { staffId: 'P0007264', name: 'Md. Jahid Hasan', designation: 'Store DM' }
-    ]); 
+    ]);
+    }
+    if (!localStorage.getItem(STORAGE_KEYS.VEHICLES)) {
     saveData(STORAGE_KEYS.VEHICLES, [
         { code: '1124', registrationNo: 'DHAKA METRO-AU-13-1124' },
         { code: '1503', registrationNo: 'DHAKA METRO-AU-14-1503' },
@@ -120,6 +123,8 @@ export function initializeLocalStorage() {
         { code: '3286', registrationNo: 'DHAKA METRO-U-12-3286' },
         { code: '1739', registrationNo: 'DHAKA METRO-U-14-1739' }
     ]);
+    }
+    if (!localStorage.getItem(STORAGE_KEYS.ITEMS)) {
     saveData(STORAGE_KEYS.ITEMS, [
         { code: '47501', name: 'STAYSAFE Belt Type Napkin_10PcsX24', factor: 24, rate: 52.85 },
         { code: '47533', name: 'Kidstar Baby Diaper Small- 32 Pcs(APCL)', factor: 6, rate: 424.5 },
@@ -191,8 +196,7 @@ export function initializeLocalStorage() {
         { code: '53144', name: 'Pran Lollipop Wonder POP 24 pcs x 6 Jar', factor: 144, rate: 10.5 },
         { code: '51248', name: 'Chao_Chao Lollipop Assorted 100_Pcs Jar', factor: 800, rate: 3.5 }
     ]);
+    }
 
-    // Clear all old and new login status keys to force re-login on the next load
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem(STORAGE_KEYS.LOGGED_IN_USER); 
+    // Keep the logged-in user on refresh to improve UX
 }

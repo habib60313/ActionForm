@@ -2,7 +2,7 @@
 import { initializeLocalStorage, REASONS, STORAGE_KEYS, USER_CREDENTIALS } from './data.js';
 
 // These constants are now local, imported variables
-// No need for window. access anymore! 
+// No need for window. access anymore!
 
 
 // --- Initial Setup and Utility Functions ---
@@ -17,18 +17,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setupLogin();
     setupRouting();
-    
+
     // Check for logged-in user and load app using the new LOGGED_IN_USER key
     const loggedInUserStr = localStorage.getItem(STORAGE_KEYS.LOGGED_IN_USER);
-    if (loggedInUserStr) { 
+    if (loggedInUserStr) {
         const user = JSON.parse(loggedInUserStr);
         document.getElementById('login-container').style.display = 'none';
         document.getElementById('app').style.display = 'grid';
-        
+
         // Update welcome message
         document.querySelector('.header-controls span').textContent = `Welcome, ${user.name} (${user.staffId})`;
-        
-        loadPage('jobEntry');
+
+        loadPage('dashboard');
     }
 });
 
@@ -60,15 +60,15 @@ function setupLogin() {
 
         if (user) {
             // Store full user object for tracking who entered the job
-            localStorage.setItem(STORAGE_KEYS.LOGGED_IN_USER, JSON.stringify(user)); 
-            
+            localStorage.setItem(STORAGE_KEYS.LOGGED_IN_USER, JSON.stringify(user));
+
             errorMsg.textContent = '';
             loginContainer.style.display = 'none';
             app.style.display = 'grid';
-            
+
             headerWelcomeSpan.textContent = `Welcome, ${user.name} (${user.staffId})`;
-            
-            loadPage('jobEntry');
+
+            loadPage('dashboard');
         } else {
             errorMsg.textContent = 'Invalid Staff ID or Password.';
         }
@@ -76,7 +76,7 @@ function setupLogin() {
 
     logoutBtn.addEventListener('click', () => {
         // Clear the reliable logged-in user key
-        localStorage.removeItem(STORAGE_KEYS.LOGGED_IN_USER); 
+        localStorage.removeItem(STORAGE_KEYS.LOGGED_IN_USER);
         window.location.reload();
     });
 }
@@ -86,9 +86,7 @@ function setupRouting() {
     menuItems.forEach(item => {
         item.addEventListener('click', (e) => {
             e.preventDefault();
-            menuItems.forEach(i => i.classList.remove('active'));
-            e.target.classList.add('active');
-            const page = e.target.getAttribute('data-page');
+            const page = e.currentTarget.getAttribute('data-page');
             loadPage(page);
         });
     });
@@ -98,8 +96,21 @@ function loadPage(pageName) {
     const container = document.getElementById('page-container');
     container.innerHTML = PAGES[pageName];
 
+    // Update active menu item in sidebar
+    const menuItems = document.querySelectorAll('.menu-item');
+    menuItems.forEach(item => {
+        if (item.getAttribute('data-page') === pageName) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+    });
+
     // Initialize specific page logic
     switch(pageName) {
+        case 'dashboard':
+            setupDashboardPage();
+            break;
         case 'jobEntry':
             setupJobEntryPage();
             break;
@@ -108,26 +119,42 @@ function loadPage(pageName) {
             break;
         case 'vehicleList':
             setupVehicleListPage();
-            displayVehicleList(); 
+            displayVehicleList();
             break;
         case 'staffList':
             setupStaffListPage();
-            displayStaffList(); 
+            displayStaffList();
             break;
         case 'itemList':
             setupItemListPage();
-            displayItemList(); 
+            displayItemList();
             break;
         case 'report':
             setupReportPage();
             break;
-        case 'individualReport': 
+        case 'individualReport':
             setupIndividualReportPage();
             break;
     }
 }
+// --- Dashboard & Navigation Logic ---
+
+function setupDashboardPage() {
+    const jobs = getData(STORAGE_KEYS.JOBS);
+    const staff = getData(STORAGE_KEYS.STAFF);
+    const vehicles = getData(STORAGE_KEYS.VEHICLES);
+    const items = getData(STORAGE_KEYS.ITEMS);
+
+    const totalAmount = jobs.reduce((sum, job) => sum + parseFloat(job.amount), 0);
+
+    document.getElementById('totalEntries').textContent = jobs.length;
+    document.getElementById('totalAmountStats').textContent = totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('totalStaff').textContent = staff.length;
+    document.getElementById('totalVehicles').textContent = vehicles.length;
+}
+
 // --- Lookup and Calculation Functions (Unchanged) ---
-let currentJobData = {}; 
+let currentJobData = {};
 
 function lookupStaff() {
     const staffId = document.getElementById('staffId').value;
@@ -199,7 +226,7 @@ function updateDataLists(staffIdListId, vehicleCodeListId, itemCodeListId) {
 
     const staffDatalist = document.getElementById(staffIdListId);
     if(staffDatalist) {
-        staffDatalist.innerHTML = staffList.map(s => 
+        staffDatalist.innerHTML = staffList.map(s =>
             `<option value="${s.staffId}"> ${s.name} (${s.designation})</option>`
         ).join('');
     }
@@ -266,8 +293,8 @@ function setupJobEntryPage() {
         document.getElementById('vehicleRegNo').textContent = '';
         document.getElementById('itemInfo').textContent = '';
         document.getElementById('totalAmount').textContent = '0';
-        currentJobData = {}; 
-        document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10); 
+        currentJobData = {};
+        document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
     });
 }
 
@@ -282,7 +309,7 @@ function setupOutputPage() {
             messageDiv.textContent = 'Error: Please enter a valid Job Entry Number.';
             return;
         }
-        
+
         if (!job) {
             messageDiv.textContent = `Error: Job Entry Number ${jobNo} not found.`;
             return;
@@ -295,41 +322,66 @@ function setupOutputPage() {
                 <meta charset="UTF-8">
                 <title>অভিযোগ ফর্ম - SL ${job.sl}</title>
                 <style>
-                    body { font-family: 'Arial', sans-serif; line-height: 1.5; padding: 30px; }
-                    .header { text-align: center; margin-bottom: 30px; }
-                    .info-line { margin-bottom: 15px; display: block; }
-                    .info-section { margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
-                    .signature-grid { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-top: 80px; }
+                    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; padding: 40px; color: #333; }
+                    .header { text-align: center; border-bottom: 2px solid #00796B; padding-bottom: 20px; margin-bottom: 30px; }
+                    .header h2 { color: #00796B; margin: 0; font-size: 24px; }
+                    .header h3 { margin: 5px 0; color: #555; }
+                    .info-table { width: 100%; margin-bottom: 25px; border-collapse: collapse; }
+                    .info-table td { padding: 8px 0; }
+                    .label { font-weight: bold; color: #555; }
+                    .content-box { border: 1px solid #DEE2E6; padding: 25px; border-radius: 8px; background-color: #F8F9FA; min-height: 200px; }
+                    .footer-note { margin-top: 30px; font-style: italic; color: #666; font-size: 14px; }
+                    .signature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; text-align: center; margin-top: 100px; }
+                    .sig-line { border-top: 1px solid #333; padding-top: 10px; font-weight: bold; font-size: 14px; }
+                    @media print {
+                        body { padding: 20px; }
+                        .content-box { border: none; padding: 0; background: none; }
+                    }
                 </style>
             </head>
             <body>
                 <div class="header">
-                    <h2>প্রাণ বিতরণ বিভাগ - রাজেন্দ্রপুর ডিপো</h2> <h3>অভিযোগ ফর্ম</h3>
+                    <h2>প্রাণ বিতরণ বিভাগ</h2>
+                    <h3>রাজেন্দ্রপুর ডিপো</h3>
+                    <h3 style="text-decoration: underline;">অভিযোগ ফর্ম</h3>
                 </div>
 
-                <p class="info-line">অভিযুক্তের নামঃ **${job.staffName}**; অভিযুক্তের স্টাফ আইডিঃ **${job.staffId}**; পদবীঃ **${job.designation}**</p>
-                
-                <p class="info-line">ঘটনার তারিখঃ **${job.date}**; শিফটঃ **${job.shift}**</p>
-                
-                <div class="info-section">
-                    <p style="font-weight: bold;">অভিযোগের বিবরনঃ</p>
+                <table class="info-table">
+                    <tr>
+                        <td width="50%"><span class="label">অভিযুক্তের নামঃ</span> ${job.staffName}</td>
+                        <td width="50%"><span class="label">স্টাফ আইডিঃ</span> ${job.staffId}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="label">পদবীঃ</span> ${job.designation}</td>
+                        <td><span class="label">শিফটঃ</span> ${job.shift}</td>
+                    </tr>
+                    <tr>
+                        <td><span class="label">ঘটনার তারিখঃ</span> ${job.date}</td>
+                        <td><span class="label">ক্রমিক নং (SL):</span> ${job.sl}</td>
+                    </tr>
+                </table>
+
+                <div class="content-box">
+                    <p style="font-weight: bold; margin-bottom: 15px;">অভিযোগের বিবরণঃ</p>
                     <p>
-                        "আপনি **${job.staffName}** গত **${job.date}** তারিখে **${job.vehicleRegNo}** গাড়ি লোড দেওয়ার সময় **${job.itemName}** **${job.ctnQty}** কার্টুন **${job.reason}** করেন।“
+                        আপনি <strong>${job.staffName}</strong>, গত <strong>${job.date}</strong> তারিখে <strong>${job.vehicleRegNo}</strong> নং গাড়ি লোড দেওয়ার সময় <strong>${job.itemName}</strong> <strong>${job.ctnQty}</strong> কার্টুন <strong>${job.reason}</strong> করেছেন।
                     </p>
 
                     <p style="margin-top: 20px;">
-                        এতে করে কোম্পানির **${job.amount}**/= টাকার ক্ষতি হয়। 
+                        এতে করে কোম্পানির <strong>${parseFloat(job.amount).toLocaleString()}</strong>/= টাকার আর্থিক ক্ষতি হয়েছে।
                     </p>
 
                     <p style="margin-top: 20px;">
-                        এই মর্মে আপনাকে লিখিত ভাবে সতর্ক করা হল।
+                        এই অনিয়মের জন্য আপনাকে লিখিতভাবে সতর্ক করা হচ্ছে এবং ভবিষ্যতে এ ধরণের ভুলের পুনরাবৃত্তি না করার জন্য নির্দেশ দেওয়া হলো।
                     </p>
                 </div>
-                
+
+                <p class="footer-note">* এটি একটি সিস্টেম জেনারেটেড রিপোর্ট।</p>
+
                 <div class="signature-grid">
-                    <div>অভিযোগকারীর স্বাক্ষর</div>
-                    <div>অভিযুক্তের স্বাক্ষর</div>
-                    <div>ডি আই সি</div>
+                    <div><div class="sig-line">অভিযোগকারীর স্বাক্ষর</div></div>
+                    <div><div class="sig-line">অভিযুক্তের স্বাক্ষর</div></div>
+                    <div><div class="sig-line">ডি আই সি (DIC)</div></div>
                 </div>
             </body>
             </html>
@@ -338,7 +390,7 @@ function setupOutputPage() {
         const printWindow = window.open('', '_blank');
         printWindow.document.write(pdfContent);
         printWindow.document.close();
-        printWindow.print(); 
+        printWindow.print();
 
         messageDiv.textContent = `PDF for Job Entry #${jobNo} generated in a new window/tab (Use Print/Save as PDF).`;
     });
@@ -372,7 +424,7 @@ function displayVehicleList() {
         tableDiv.innerHTML = '<p>No vehicles added yet.</p>';
         return;
     }
-    
+
     tableDiv.innerHTML = `
         <h3>Total Vehicles: ${vehicles.length}</h3>
         <table>
@@ -435,7 +487,7 @@ function displayStaffList() {
         tableDiv.innerHTML = '<p>No staff added yet.</p>';
         return;
     }
-    
+
     tableDiv.innerHTML = `
         <h3>Total Staff: ${staff.length}</h3>
         <table>
@@ -501,7 +553,7 @@ function displayItemList() {
         tableDiv.innerHTML = '<p>No items added yet.</p>';
         return;
     }
-    
+
     tableDiv.innerHTML = `
         <h3>Total Items: ${items.length}</h3>
         <table>
@@ -546,7 +598,7 @@ function setupReportPage() {
 
     document.getElementById('reportForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        
+
         const staffId = document.getElementById('reportStaffId').value;
         const vehicleCode = document.getElementById('reportVehicleId').value;
         const reason = document.getElementById('reportReason').value;
@@ -561,7 +613,7 @@ function setupReportPage() {
             if (staffId && job.staffId !== staffId.split(' ')[0]) match = false;
             if (vehicleCode && job.vehicleCode !== vehicleCode) match = false;
             if (reason && job.reason !== reason) match = false;
-            
+
             if (fromDateStr) {
                 const jobDate = new Date(job.date);
                 const fromDate = new Date(fromDateStr);
@@ -587,13 +639,13 @@ function setupReportPage() {
         }
 
         document.getElementById('reportMessage').textContent = `${filteredJobs.length} records found. Downloading...`;
-        
+
         const headers = [
-            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code', 
-            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate', 
+            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code',
+            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate',
             'Amount', 'Reason', 'Entered By ID', 'Entered By Name'
         ];
-        
+
         const rows = filteredJobs.map(job => [
             job.sl,
             job.date,
@@ -610,7 +662,7 @@ function setupReportPage() {
             job.rate,
             job.amount,
             job.reason,
-            job.enteredByStaffId || '', 
+            job.enteredByStaffId || '',
             job.enteredByName || ''
         ]);
 
@@ -652,7 +704,7 @@ function setupIndividualReportPage() {
         const filteredJobs = jobs.filter(job => {
             let match = true;
             if (job.staffId !== staffId) match = false;
-            
+
             const jobDate = new Date(job.date);
             const fromDate = new Date(fromDateStr);
             if (jobDate < fromDate) match = false;
@@ -664,7 +716,7 @@ function setupIndividualReportPage() {
 
             return match;
         });
-        
+
         return { filteredJobs, staffId, fromDateStr, toDateStr };
     };
 
@@ -682,11 +734,11 @@ function setupIndividualReportPage() {
             outputDiv.innerHTML = '';
             return;
         }
-        
+
         messageDiv.textContent = `${filteredJobs.length} records found.`;
-        
+
         let totalAmount = filteredJobs.reduce((sum, job) => sum + parseFloat(job.amount), 0);
-        
+
         // ADDED: 'Entered By' column to the display table
         outputDiv.innerHTML = `
             <h3>Report for Staff ID: ${staffId}</h3>
@@ -735,7 +787,7 @@ function setupIndividualReportPage() {
 
         const { filteredJobs, staffId, fromDateStr, toDateStr } = reportData;
         const messageDiv = document.getElementById('individualReportMessage');
-        
+
         if (filteredJobs.length === 0) {
             messageDiv.textContent = `No records to export for Staff ID ${staffId}.`;
             return;
@@ -744,20 +796,20 @@ function setupIndividualReportPage() {
         const staffInfo = getData(STORAGE_KEYS.STAFF).find(s => s.staffId === staffId);
         const staffName = staffInfo ? staffInfo.name : 'Unknown';
         messageDiv.textContent = `Exporting ${filteredJobs.length} records for ${staffName}...`;
-        
+
         // ADDED: 'Entered By' fields to headers
         const headers = [
-            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code', 
-            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate', 
+            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code',
+            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate',
             'Amount', 'Reason', 'Entered By ID', 'Entered By Name'
         ];
-        
+
         // ADDED: 'Entered By' fields to rows
         const rows = filteredJobs.map(job => [
             job.sl, job.date, job.shift, job.staffId, job.staffName, job.designation,
             job.vehicleCode, job.vehicleRegNo, job.itemCode, job.itemName,
             job.ctnQty, job.factor, job.rate, job.amount, job.reason,
-            job.enteredByStaffId || '', 
+            job.enteredByStaffId || '',
             job.enteredByName || ''
         ]);
 
@@ -775,14 +827,44 @@ function setupIndividualReportPage() {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        
+
         messageDiv.textContent = `Download complete for ${staffName}.`;
     });
 }
 // ... PAGES object below ...
 const PAGES = {
+    dashboard: `
+        <h2><i class="fas fa-th-large"></i> Dashboard Summary</h2>
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <span class="label">Total Job Entries</span>
+                <span class="value" id="totalEntries">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="label">Total Loss (BDT)</span>
+                <span class="value" id="totalAmountStats">0.00</span>
+            </div>
+            <div class="stat-card">
+                <span class="label">Registered Staff</span>
+                <span class="value" id="totalStaff">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="label">Registered Vehicles</span>
+                <span class="value" id="totalVehicles">0</span>
+            </div>
+        </div>
+
+        <div class="grid-container" style="display: block;">
+            <h3>Quick Actions</h3>
+            <div style="display: flex; gap: 15px; margin-top: 15px;">
+                <button onclick="loadPage('jobEntry')"><i class="fas fa-plus-circle"></i> New Job Entry</button>
+                <button onclick="loadPage('report')"><i class="fas fa-chart-bar"></i> Overall Report</button>
+                <button onclick="loadPage('output')"><i class="fas fa-file-pdf"></i> Generate PDF</button>
+            </div>
+        </div>
+    `,
     jobEntry: `
-        <h2>1. Job Entry</h2>
+        <h2><i class="fas fa-plus-circle"></i> 1. Job Entry</h2>
         <form id="jobEntryForm">
             <div class="grid-container">
                 <div class="form-group">
@@ -852,19 +934,18 @@ const PAGES = {
         </form>
     `,
     output: `
-        <h2>2. Output (Generate PDF)</h2>
-        <p>Input Job Entry Number to generate the PDF output form.</p>
-        <div class="grid-container" style="grid-template-columns: 1fr auto;">
+        <h2><i class="fas fa-file-pdf"></i> 2. Output (Generate PDF)</h2>
+        <div class="grid-container" style="grid-template-columns: 1fr auto; align-items: flex-end;">
             <div class="form-group">
                 <label for="jobEntryNumber">Job Entry Number:</label>
-                <input type="number" id="jobEntryNumber" min="1" required>
+                <input type="number" id="jobEntryNumber" min="1" required placeholder="Enter SL Number">
             </div>
-            <button id="generatePdfBtn" style="align-self: flex-end;">Generate PDF</button>
+            <button id="generatePdfBtn"><i class="fas fa-file-export"></i> Generate PDF</button>
         </div>
         <p id="pdfMessage" style="margin-top: 10px;"></p>
     `,
     vehicleList: `
-        <h2>3. Vehicle List</h2>
+        <h2><i class="fas fa-truck"></i> 3. Vehicle List</h2>
         <form id="vehicleForm">
             <div class="grid-container">
                 <div class="form-group">
@@ -883,7 +964,7 @@ const PAGES = {
         <div id="vehicleListTable" style="margin-top: 20px;"></div>
     `,
     staffList: `
-        <h2>4. Staff List</h2>
+        <h2><i class="fas fa-users"></i> 4. Staff List</h2>
         <form id="staffForm">
             <div class="grid-container">
                 <div class="form-group">
@@ -906,7 +987,7 @@ const PAGES = {
         <div id="staffListTable" style="margin-top: 20px;"></div>
     `,
     itemList: `
-        <h2>5. Item List</h2>
+        <h2><i class="fas fa-box"></i> 5. Item List</h2>
         <form id="itemForm">
             <div class="grid-container">
                 <div class="form-group">
@@ -933,8 +1014,7 @@ const PAGES = {
         <div id="itemListTable" style="margin-top: 20px;"></div>
     `,
     report: `
-        <h2>6. Report (Overall)</h2>
-        <p>Search Criteria:</p>
+        <h2><i class="fas fa-chart-bar"></i> 6. Report (Overall)</h2>
         <form id="reportForm">
             <div class="grid-container">
                 <div class="form-group">
@@ -969,10 +1049,9 @@ const PAGES = {
         <div id="reportOutput" style="margin-top: 20px;"></div>
     `,
     individualReport: `
-        <h2>7. Individual Report</h2>
-        <p>Select Staff and Date Range for an individual performance report.</p>
+        <h2><i class="fas fa-user-chart"></i> 7. Individual Report</h2>
         <form id="individualReportForm">
-            <div class="grid-container" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
                 <div class="form-group">
                     <label for="individualStaffId">Staff ID / Name:</label>
                     <input type="text" id="individualStaffId" list="staffIdListIndividual" required>
@@ -995,7 +1074,7 @@ const PAGES = {
     `
 };
 
-// CRITICAL: Attach global functions to window so they can be called from HTML onclick attributes 
+// CRITICAL: Attach global functions to window so they can be called from HTML onclick attributes
 // (e.g., in staffList or jobEntry page template).
 window.deleteVehicle = deleteVehicle;
 window.displayVehicleList = displayVehicleList;
