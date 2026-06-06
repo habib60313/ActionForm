@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PRAN Distribution Depot, Rajendropur (Mock)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -31,13 +35,16 @@
         </header>
 
         <nav class="sidebar">
-            <li class="menu-item active" data-page="jobEntry">1. Job Entry</li>
-            <li class="menu-item" data-page="output">2. Output (Generate PDF)</li>
-            <li class="menu-item" data-page="vehicleList">3. Vehicle List</li>
-            <li class="menu-item" data-page="staffList">4. Staff List</li>
-            <li class="menu-item" data-page="itemList">5. Item List</li>
-            <li class="menu-item" data-page="report">6. Report (Overall)</li>
-            <li class="menu-item" data-page="individualReport">7. Individual Report</li>
+            <ul class="sidebar-menu">
+                <li class="menu-item" data-page="dashboard"><i class="fas fa-th-large"></i> Dashboard</li>
+                <li class="menu-item" data-page="jobEntry"><i class="fas fa-plus-circle"></i> Job Entry</li>
+                <li class="menu-item" data-page="output"><i class="fas fa-file-pdf"></i> Generate PDF</li>
+                <li class="menu-item" data-page="vehicleList"><i class="fas fa-truck"></i> Vehicle List</li>
+                <li class="menu-item" data-page="staffList"><i class="fas fa-users"></i> Staff List</li>
+                <li class="menu-item" data-page="itemList"><i class="fas fa-box"></i> Item List</li>
+                <li class="menu-item" data-page="report"><i class="fas fa-chart-bar"></i> Overall Report</li>
+                <li class="menu-item" data-page="individualReport"><i class="fas fa-user-chart"></i> Individual Report</li>
+            </ul>
         </nav>
 
         <main id="page-container">
