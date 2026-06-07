@@ -52,7 +52,7 @@ header h1 {
     border-right: 1px solid #ccc;
     list-style: none;
     margin: 0;
-    grid-row: 2; 
+    grid-row: 2;
 }
 
 .menu-item {
@@ -214,4 +214,332 @@ footer {
     font-size: 0.9em;
     text-align: center;
     color: #666;
+}
+/* --- Allowance Calculator Styles --- */
+.calculator-container {
+    --pran-red: #a51e2d;
+    --pran-red-dark: #8a1925;
+    --pran-green: #28a745;
+    --pran-green-dark: #218838;
+    --pran-blue: #0d6efd;
+    --background-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    --card-background: rgba(255, 255, 255, 0.95);
+    --text-primary: #1a1a1a;
+    --text-secondary: #495057;
+    --border-color: rgba(206, 212, 218, 0.8);
+    --shadow-light: 0 6px 20px rgba(0, 0, 0, 0.08);
+    --shadow-medium: 0 10px 30px rgba(0, 0, 0, 0.12);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.calculator-container .main-container {
+    display: flex;
+    width: 100%;
+    max-width: 1000px;
+    background: var(--card-background);
+    border-radius: 18px;
+    box-shadow: var(--shadow-medium);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    min-height: 600px;
+    max-height: 90vh;
+}
+
+.calculator-container .calculator-panel {
+    flex: 1;
+    padding: 28px;
+    border-right: 1px solid var(--border-color);
+    overflow-y: auto;
+    position: relative;
+}
+
+.calculator-container .results-panel {
+    flex: 1;
+    padding: 28px;
+    background: linear-gradient(135deg, var(--pran-green), #1d7a33);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.calculator-container .results-panel::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 160px;
+    height: 160px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.calculator-container .results-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    left: -60px;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+}
+
+.calculator-container .results-panel.hidden {
+    opacity: 0;
+    transform: translateX(25px);
+    display: none;
+}
+
+.calculator-container .results-content {
+    transition: var(--transition);
+    transform: translateY(12px);
+    opacity: 0;
+    z-index: 2;
+}
+
+.calculator-container .results-panel:not(.hidden) .results-content {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.calculator-container h1 {
+    color: var(--pran-red);
+    text-align: center;
+    margin-bottom: 22px;
+    font-size: 24px;
+    font-weight: 700;
+    position: relative;
+    padding-bottom: 12px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.calculator-container h1::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 45px;
+    height: 2.5px;
+    background: var(--pran-red);
+    border-radius: 2px;
+}
+
+.calculator-container .form-group {
+    margin-bottom: 18px;
+    position: relative;
+    animation: fadeInUp 0.3s ease-out;
+    animation-fill-mode: both;
+    display: block;
+}
+
+.calculator-container label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.calculator-container label i {
+    color: var(--pran-blue);
+    font-size: 12px;
+}
+
+.calculator-container input[type="number"], .calculator-container select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 15px;
+    background: white;
+    transition: var(--transition);
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.calculator-container input[type="number"]:focus, .calculator-container select:focus {
+    outline: none;
+    border-color: var(--pran-green);
+    box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2);
+    transform: translateY(-1px);
+}
+
+.calculator-container button {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--pran-green), var(--pran-green-dark));
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 12px;
+    box-shadow: var(--shadow-light);
+    font-family: 'Poppins', sans-serif;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.4px;
+}
+
+.calculator-container button:hover {
+    background: linear-gradient(135deg, var(--pran-green-dark), #1a6a2d);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.calculator-container .results-panel h2 {
+    margin-top: 0;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.calculator-container .results-panel h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 1px;
+}
+
+.calculator-container .result-item {
+    font-size: 18px;
+    margin: 15px 0;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 18px;
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    width: 100%;
+    max-width: 280px;
+    transition: var(--transition);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.calculator-container .result-item:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.calculator-container .result-item span {
+    display: block;
+    font-size: 34px;
+    font-weight: 700;
+    margin-top: 6px;
+    background: linear-gradient(135deg, #fff, #f0f8f4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.calculator-container .result-item small {
+    font-weight: 400;
+    font-size: 13px;
+    opacity: 0.9;
+    display: block;
+    margin-top: 6px;
+}
+
+.calculator-container #conditionalOptions {
+    padding: 20px;
+    border: 2px solid rgba(233, 236, 239, 0.7);
+    margin-top: 20px;
+    border-radius: 12px;
+    background-color: rgba(248, 249, 250, 0.8);
+    transition: var(--transition);
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+}
+
+.calculator-container #conditionalOptions.visible {
+    max-height: 1000px;
+    opacity: 1;
+    margin-top: 20px;
+    border-color: var(--pran-green);
+}
+
+.calculator-container .checkbox-group label, .calculator-container .radio-group label {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 500;
+    cursor: pointer;
+    margin-right: 15px;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    transition: var(--transition);
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.calculator-container .checkbox-group input[type="checkbox"], .calculator-container .radio-group input[type="radio"] {
+    margin-right: 8px;
+    width: 1.2em;
+    height: 1.2em;
+    accent-color: var(--pran-green);
+}
+
+.calculator-container .pran-logo {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.calculator-container .pran-logo h2 {
+    color: var(--pran-red);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.calculator-container .pran-logo h2 span {
+    color: var(--pran-green);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hide scrollbar for webkit */
+.calculator-container .calculator-panel::-webkit-scrollbar {
+    display: none;
+}
+.calculator-container .calculator-panel {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }

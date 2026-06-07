@@ -1,8 +1,8 @@
 // script.js
-import { initializeLocalStorage, REASONS, STORAGE_KEYS, USER_CREDENTIALS } from './data.js';
+import { initializeLocalStorage, REASONS, STORAGE_KEYS, USER_CREDENTIALS, data_05TonOutDhaka, data_smallVehicleDhaka, data_bigVehicleDhaka, data_groupTransport } from './data.js';
 
 // These constants are now local, imported variables
-// No need for window. access anymore! 
+// No need for window. access anymore!
 
 
 // --- Initial Setup and Utility Functions ---
@@ -17,17 +17,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setupLogin();
     setupRouting();
-    
+
     // Check for logged-in user and load app using the new LOGGED_IN_USER key
     const loggedInUserStr = localStorage.getItem(STORAGE_KEYS.LOGGED_IN_USER);
-    if (loggedInUserStr) { 
+    if (loggedInUserStr) {
         const user = JSON.parse(loggedInUserStr);
         document.getElementById('login-container').style.display = 'none';
         document.getElementById('app').style.display = 'grid';
-        
+
         // Update welcome message
         document.querySelector('.header-controls span').textContent = `Welcome, ${user.name} (${user.staffId})`;
-        
+
         loadPage('jobEntry');
     }
 });
@@ -60,14 +60,14 @@ function setupLogin() {
 
         if (user) {
             // Store full user object for tracking who entered the job
-            localStorage.setItem(STORAGE_KEYS.LOGGED_IN_USER, JSON.stringify(user)); 
-            
+            localStorage.setItem(STORAGE_KEYS.LOGGED_IN_USER, JSON.stringify(user));
+
             errorMsg.textContent = '';
             loginContainer.style.display = 'none';
             app.style.display = 'grid';
-            
+
             headerWelcomeSpan.textContent = `Welcome, ${user.name} (${user.staffId})`;
-            
+
             loadPage('jobEntry');
         } else {
             errorMsg.textContent = 'Invalid Staff ID or Password.';
@@ -76,7 +76,7 @@ function setupLogin() {
 
     logoutBtn.addEventListener('click', () => {
         // Clear the reliable logged-in user key
-        localStorage.removeItem(STORAGE_KEYS.LOGGED_IN_USER); 
+        localStorage.removeItem(STORAGE_KEYS.LOGGED_IN_USER);
         window.location.reload();
     });
 }
@@ -87,8 +87,9 @@ function setupRouting() {
         item.addEventListener('click', (e) => {
             e.preventDefault();
             menuItems.forEach(i => i.classList.remove('active'));
-            e.target.classList.add('active');
-            const page = e.target.getAttribute('data-page');
+            const currentItem = e.currentTarget;
+            currentItem.classList.add('active');
+            const page = currentItem.getAttribute('data-page');
             loadPage(page);
         });
     });
@@ -108,26 +109,29 @@ function loadPage(pageName) {
             break;
         case 'vehicleList':
             setupVehicleListPage();
-            displayVehicleList(); 
+            displayVehicleList();
             break;
         case 'staffList':
             setupStaffListPage();
-            displayStaffList(); 
+            displayStaffList();
             break;
         case 'itemList':
             setupItemListPage();
-            displayItemList(); 
+            displayItemList();
             break;
         case 'report':
             setupReportPage();
             break;
-        case 'individualReport': 
+        case 'individualReport':
             setupIndividualReportPage();
+            break;
+        case 'allowanceCalculator':
+            setupAllowanceCalculatorPage();
             break;
     }
 }
 // --- Lookup and Calculation Functions (Unchanged) ---
-let currentJobData = {}; 
+let currentJobData = {};
 
 function lookupStaff() {
     const staffId = document.getElementById('staffId').value;
@@ -199,7 +203,7 @@ function updateDataLists(staffIdListId, vehicleCodeListId, itemCodeListId) {
 
     const staffDatalist = document.getElementById(staffIdListId);
     if(staffDatalist) {
-        staffDatalist.innerHTML = staffList.map(s => 
+        staffDatalist.innerHTML = staffList.map(s =>
             `<option value="${s.staffId}"> ${s.name} (${s.designation})</option>`
         ).join('');
     }
@@ -266,8 +270,8 @@ function setupJobEntryPage() {
         document.getElementById('vehicleRegNo').textContent = '';
         document.getElementById('itemInfo').textContent = '';
         document.getElementById('totalAmount').textContent = '0';
-        currentJobData = {}; 
-        document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10); 
+        currentJobData = {};
+        document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
     });
 }
 
@@ -282,7 +286,7 @@ function setupOutputPage() {
             messageDiv.textContent = 'Error: Please enter a valid Job Entry Number.';
             return;
         }
-        
+
         if (!job) {
             messageDiv.textContent = `Error: Job Entry Number ${jobNo} not found.`;
             return;
@@ -308,9 +312,9 @@ function setupOutputPage() {
                 </div>
 
                 <p class="info-line">অভিযুক্তের নামঃ **${job.staffName}**; অভিযুক্তের স্টাফ আইডিঃ **${job.staffId}**; পদবীঃ **${job.designation}**</p>
-                
+
                 <p class="info-line">ঘটনার তারিখঃ **${job.date}**; শিফটঃ **${job.shift}**</p>
-                
+
                 <div class="info-section">
                     <p style="font-weight: bold;">অভিযোগের বিবরনঃ</p>
                     <p>
@@ -318,14 +322,14 @@ function setupOutputPage() {
                     </p>
 
                     <p style="margin-top: 20px;">
-                        এতে করে কোম্পানির **${job.amount}**/= টাকার ক্ষতি হয়। 
+                        এতে করে কোম্পানির **${job.amount}**/= টাকার ক্ষতি হয়।
                     </p>
 
                     <p style="margin-top: 20px;">
                         এই মর্মে আপনাকে লিখিত ভাবে সতর্ক করা হল।
                     </p>
                 </div>
-                
+
                 <div class="signature-grid">
                     <div>অভিযোগকারীর স্বাক্ষর</div>
                     <div>অভিযুক্তের স্বাক্ষর</div>
@@ -338,7 +342,7 @@ function setupOutputPage() {
         const printWindow = window.open('', '_blank');
         printWindow.document.write(pdfContent);
         printWindow.document.close();
-        printWindow.print(); 
+        printWindow.print();
 
         messageDiv.textContent = `PDF for Job Entry #${jobNo} generated in a new window/tab (Use Print/Save as PDF).`;
     });
@@ -372,7 +376,7 @@ function displayVehicleList() {
         tableDiv.innerHTML = '<p>No vehicles added yet.</p>';
         return;
     }
-    
+
     tableDiv.innerHTML = `
         <h3>Total Vehicles: ${vehicles.length}</h3>
         <table>
@@ -435,7 +439,7 @@ function displayStaffList() {
         tableDiv.innerHTML = '<p>No staff added yet.</p>';
         return;
     }
-    
+
     tableDiv.innerHTML = `
         <h3>Total Staff: ${staff.length}</h3>
         <table>
@@ -501,7 +505,7 @@ function displayItemList() {
         tableDiv.innerHTML = '<p>No items added yet.</p>';
         return;
     }
-    
+
     tableDiv.innerHTML = `
         <h3>Total Items: ${items.length}</h3>
         <table>
@@ -546,7 +550,7 @@ function setupReportPage() {
 
     document.getElementById('reportForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        
+
         const staffId = document.getElementById('reportStaffId').value;
         const vehicleCode = document.getElementById('reportVehicleId').value;
         const reason = document.getElementById('reportReason').value;
@@ -561,7 +565,7 @@ function setupReportPage() {
             if (staffId && job.staffId !== staffId.split(' ')[0]) match = false;
             if (vehicleCode && job.vehicleCode !== vehicleCode) match = false;
             if (reason && job.reason !== reason) match = false;
-            
+
             if (fromDateStr) {
                 const jobDate = new Date(job.date);
                 const fromDate = new Date(fromDateStr);
@@ -587,13 +591,13 @@ function setupReportPage() {
         }
 
         document.getElementById('reportMessage').textContent = `${filteredJobs.length} records found. Downloading...`;
-        
+
         const headers = [
-            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code', 
-            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate', 
+            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code',
+            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate',
             'Amount', 'Reason', 'Entered By ID', 'Entered By Name'
         ];
-        
+
         const rows = filteredJobs.map(job => [
             job.sl,
             job.date,
@@ -610,7 +614,7 @@ function setupReportPage() {
             job.rate,
             job.amount,
             job.reason,
-            job.enteredByStaffId || '', 
+            job.enteredByStaffId || '',
             job.enteredByName || ''
         ]);
 
@@ -652,7 +656,7 @@ function setupIndividualReportPage() {
         const filteredJobs = jobs.filter(job => {
             let match = true;
             if (job.staffId !== staffId) match = false;
-            
+
             const jobDate = new Date(job.date);
             const fromDate = new Date(fromDateStr);
             if (jobDate < fromDate) match = false;
@@ -664,7 +668,7 @@ function setupIndividualReportPage() {
 
             return match;
         });
-        
+
         return { filteredJobs, staffId, fromDateStr, toDateStr };
     };
 
@@ -682,11 +686,11 @@ function setupIndividualReportPage() {
             outputDiv.innerHTML = '';
             return;
         }
-        
+
         messageDiv.textContent = `${filteredJobs.length} records found.`;
-        
+
         let totalAmount = filteredJobs.reduce((sum, job) => sum + parseFloat(job.amount), 0);
-        
+
         // ADDED: 'Entered By' column to the display table
         outputDiv.innerHTML = `
             <h3>Report for Staff ID: ${staffId}</h3>
@@ -735,7 +739,7 @@ function setupIndividualReportPage() {
 
         const { filteredJobs, staffId, fromDateStr, toDateStr } = reportData;
         const messageDiv = document.getElementById('individualReportMessage');
-        
+
         if (filteredJobs.length === 0) {
             messageDiv.textContent = `No records to export for Staff ID ${staffId}.`;
             return;
@@ -744,20 +748,20 @@ function setupIndividualReportPage() {
         const staffInfo = getData(STORAGE_KEYS.STAFF).find(s => s.staffId === staffId);
         const staffName = staffInfo ? staffInfo.name : 'Unknown';
         messageDiv.textContent = `Exporting ${filteredJobs.length} records for ${staffName}...`;
-        
+
         // ADDED: 'Entered By' fields to headers
         const headers = [
-            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code', 
-            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate', 
+            'SL', 'Date', 'Shift', 'Staff ID', 'Staff Name', 'Designation', 'Vehicle Code',
+            'Vehicle Reg. No', 'Item Code', 'Item Name', 'CTN QTY', 'Factor', 'Rate',
             'Amount', 'Reason', 'Entered By ID', 'Entered By Name'
         ];
-        
+
         // ADDED: 'Entered By' fields to rows
         const rows = filteredJobs.map(job => [
             job.sl, job.date, job.shift, job.staffId, job.staffName, job.designation,
             job.vehicleCode, job.vehicleRegNo, job.itemCode, job.itemName,
             job.ctnQty, job.factor, job.rate, job.amount, job.reason,
-            job.enteredByStaffId || '', 
+            job.enteredByStaffId || '',
             job.enteredByName || ''
         ]);
 
@@ -775,7 +779,7 @@ function setupIndividualReportPage() {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        
+
         messageDiv.textContent = `Download complete for ${staffName}.`;
     });
 }
@@ -992,11 +996,371 @@ const PAGES = {
             <p id="individualReportMessage" style="margin-top: 10px;"></p>
         </form>
         <div id="individualReportOutput" style="margin-top: 20px;"></div>
+    `,
+    allowanceCalculator: `
+        <div class="calculator-container">
+            <div class="main-container">
+                <div class="calculator-panel">
+                    <div class="pran-logo">
+                        <h2>PRAN <span>DISTRIBUTION</span></h2>
+                    </div>
+                    <h1><i class="fas fa-calculator"></i> Allowance Calculator</h1>
+                    <form id="allowanceForm">
+                        <div class="form-group">
+                            <label for="vehicleCategory"><i class="fas fa-truck"></i> Vehicle Category</label>
+                            <select id="vehicleCategory" name="vehicleCategory">
+                                <option value="">-- Please choose an option --</option>
+                                <option value="05_ton_out_dhaka">05 Ton Out Dhaka</option>
+                                <option value="small_vehicle_dhaka">Small Vehicle Dhaka (&lt; 03 Ton)</option>
+                                <option value="big_vehicle_dhaka">Big Vehicle Dhaka (03-05 Ton)</option>
+                                <option value="group_transport">Group Transport</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="runKm"><i class="fas fa-road"></i> Enter Run KM</label>
+                            <input type="number" id="runKm" name="runKm" placeholder="e.g., 18" min="0" required>
+                        </div>
+
+                        <div class="form-group" id="partyQtyGroup">
+                            <label for="partyQty"><i class="fas fa-users"></i> Enter Party QTY</label>
+                            <input type="number" id="partyQty" name="partyQty" placeholder="e.g., 4" min="0" value="1">
+                        </div>
+
+                        <div id="conditionalOptions">
+                            <div id="sharedTripOptions" class="form-group">
+                                 <label for="numTrips"><i class="fas fa-route"></i> Number of Trips</label>
+                                 <input type="number" id="numTrips" name="numTrips" value="1" min="1">
+                            </div>
+                            <div id="smallVehicleTripOptions" class="form-group">
+                                 <label for="smallNumTrips"><i class="fas fa-route"></i> Number of Trips</label>
+                                 <input type="number" id="smallNumTrips" name="smallNumTrips" value="1" min="1">
+                            </div>
+                            <div id="locationOptions" class="form-group radio-group">
+                                <label><i class="fas fa-map-marker-alt"></i> Location:</label><br>
+                                <input type="radio" id="inDhaka" name="location" value="in" checked>
+                                <label for="inDhaka"><i class="fas fa-city"></i> Inside Dhaka</label>
+                                <input type="radio" id="outDhaka" name="location" value="out">
+                                <label for="outDhaka"><i class="fas fa-mountain"></i> Outside Dhaka</label>
+                            </div>
+                            <div id="sharedCheckboxes" class="form-group checkbox-group">
+                                <input type="checkbox" id="freshChallan" name="freshChallan">
+                                <label for="freshChallan"><i class="fas fa-file-invoice"></i> Helper brought fresh challan?</label><br>
+                                <input type="checkbox" id="is10Ton" name="is10Ton" style="margin-top: 10px;">
+                                <label for="is10Ton"><i class="fas fa-weight-hanging"></i> Is the vehicle 10 Ton?</label>
+                            </div>
+                            <div id="groupTransportOptions">
+                                 <div class="form-group">
+                                    <label for="haltOption"><i class="fas fa-pause-circle"></i> Compulsory Halt</label>
+                                    <select id="haltOption" name="haltOption">
+                                        <option value="none">None</option>
+                                        <option value="depot_24">Depot / Factory (24 hrs)</option>
+                                        <option value="depot_12">Depot / Factory (12 hrs)</option>
+                                        <option value="land_port_24">Land Port (24 hrs)</option>
+                                        <option value="land_port_12">Land Port (12 hrs)</option>
+                                        <option value="sea_port_24">Sea Port (24 hrs)</option>
+                                        <option value="sea_port_12">Sea Port (12 hrs)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <div>
+                                        <input type="checkbox" id="isTrailer" name="isTrailer">
+                                        <label for="isTrailer"><i class="fas fa-trailer"></i> Is it a Trailer?</label>
+                                        <small>Gets 150% allowance for both load & empty.</small>
+                                    </div>
+                                    <div style="margin-top: 12px;">
+                                        <input type="checkbox" id="isEmpty" name="isEmpty">
+                                        <label for="isEmpty"><i class="fas fa-truck-moving"></i> Empty vehicle movement?</label>
+                                         <small>Applies 80% allowance (not for Trailers).</small>
+                                    </div>
+                                     <div style="margin-top: 12px;">
+                                        <input type="checkbox" id="noHelper" name="noHelper">
+                                        <label for="noHelper"><i class="fas fa-user-minus"></i> Drive without helper?</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit"><i class="fas fa-calculator"></i> Calculate Allowance</button>
+                    </form>
+                </div>
+                <div class="results-panel hidden" id="results">
+                     <div class="results-content">
+                        <h2><i class="fas fa-chart-line"></i> Calculated Allowance</h2>
+                        <div class="result-item">
+                            <i class="fas fa-user-tie"></i> Driver Allowance
+                            <span id="driverResult">Tk 0.00</span>
+                        </div>
+                        <div class="result-item">
+                            <i class="fas fa-user"></i> Helper Allowance
+                            <span id="helperResult">Tk 0.00</span>
+                            <small id="helperNote" style="display: none;">(50% allowance for driving without helper)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     `
 };
+// --- Allowance Calculator Helper Functions ---
 
-// CRITICAL: Attach global functions to window so they can be called from HTML onclick attributes 
-// (e.g., in staffList or jobEntry page template).
+function getRateForStep(km, dataTable) {
+    let rate = dataTable[0];
+    for (const entry of dataTable) {
+        if (km >= entry.km) {
+            rate = entry;
+        } else {
+            break;
+        }
+    }
+    return rate;
+}
+
+function getRateForRange(km, dataTable) {
+    for (const entry of dataTable) {
+        if (km <= entry.max) {
+            return entry;
+        }
+    }
+    return dataTable[dataTable.length - 1];
+}
+
+function calculate05Ton(runKm, partyQty) {
+    const numTrips = parseInt(document.getElementById('numTrips').value) || 1;
+    const freshChallan = document.getElementById('freshChallan').checked;
+    const is10Ton = document.getElementById('is10Ton').checked;
+    const effectiveKm = runKm / 2;
+    const baseRate = getRateForStep(effectiveKm, data_05TonOutDhaka);
+    let driver = baseRate.driver;
+    let helper = baseRate.helper;
+
+    if (numTrips >= 2) {
+        driver += 48;
+        helper += 32;
+    }
+
+    if (partyQty > 3) {
+        driver += (partyQty - 3) * 20;
+        helper += (partyQty - 3) * 14;
+    }
+
+    if (partyQty > 2 && freshChallan) {
+        helper += 30;
+    }
+
+    if (is10Ton) {
+        helper += 75;
+    }
+
+    return [driver, helper];
+}
+
+function calculateSmallVehicle(runKm, partyQty) {
+    const numTrips = parseInt(document.getElementById('smallNumTrips').value) || 1;
+    const location = document.querySelector('input[name="location"]:checked').value;
+    const freshChallan = document.getElementById('freshChallan').checked;
+    const effectiveKm = runKm / 2;
+    const baseRate = getRateForRange(effectiveKm, data_smallVehicleDhaka);
+    let driver = (location === 'in') ? baseRate.in_d : baseRate.out_d;
+    let helper = (location === 'in') ? baseRate.in_h : baseRate.out_h;
+
+    if (numTrips === 2) {
+        driver += 24;
+        helper += 16;
+    } else if (numTrips >= 3) {
+        driver += 48;
+        helper += 32;
+    }
+
+    if (partyQty > 2) {
+        driver += (partyQty - 2) * 20;
+        helper += (partyQty - 2) * 14;
+    }
+
+    if (partyQty > 2 && freshChallan) {
+        helper += 30;
+    }
+
+    return [driver, helper];
+}
+
+function calculateBigVehicle(runKm, partyQty) {
+    const numTrips = parseInt(document.getElementById('numTrips').value) || 1;
+    const location = document.querySelector('input[name="location"]:checked').value;
+    const freshChallan = document.getElementById('freshChallan').checked;
+    const is10Ton = document.getElementById('is10Ton').checked;
+    const effectiveKm = runKm / 2;
+    const baseRate = getRateForRange(effectiveKm, data_bigVehicleDhaka);
+    let driver = (location === 'in') ? baseRate.in_d : baseRate.out_d;
+    let helper = (location === 'in') ? baseRate.in_h : baseRate.out_h;
+
+    if (numTrips >= 2) {
+        driver += 48;
+        helper += 32;
+    }
+
+    if (partyQty > 3) {
+        driver += (partyQty - 3) * 20;
+        helper += (partyQty - 3) * 14;
+    }
+
+    if (partyQty > 2 && freshChallan) {
+        helper += 30;
+    }
+
+    if (is10Ton) {
+        helper += 75;
+    }
+
+    return [driver, helper];
+}
+
+function calculateGroupTransport(runKm) {
+    const haltOption = document.getElementById('haltOption').value;
+    const isEmpty = document.getElementById('isEmpty').checked;
+    const noHelper = document.getElementById('noHelper').checked;
+    const isTrailer = document.getElementById('isTrailer').checked;
+    const baseRate = getRateForRange(runKm, data_groupTransport);
+    let driver = baseRate.driver;
+    let helper = baseRate.helper;
+
+    switch (haltOption) {
+        case 'depot_24':
+            driver += 300;
+            helper += 200;
+            break;
+        case 'depot_12':
+            driver += 200;
+            helper += 100;
+            break;
+        case 'land_port_24':
+            driver += 300;
+            helper += 250;
+            break;
+        case 'land_port_12':
+            driver += 200;
+            helper += 100;
+            break;
+        case 'sea_port_24':
+            driver += 300;
+            helper += 200;
+            break;
+        case 'sea_port_12':
+            driver += 200;
+            helper += 100;
+            break;
+    }
+
+    if (isTrailer) {
+        driver *= 1.5;
+        helper *= 1.5;
+    } else if (isEmpty) {
+        driver *= 0.8;
+        helper *= 0.8;
+    }
+
+    if (noHelper) {
+        helper *= 0.5;
+    }
+
+    return [driver, helper];
+}
+
+function setupAllowanceCalculatorPage() {
+    const categorySelect = document.getElementById('vehicleCategory');
+    const conditionalOptions = document.getElementById('conditionalOptions');
+    const elements = {
+        sharedTripOptions: document.getElementById('sharedTripOptions'),
+        smallVehicleTripOptions: document.getElementById('smallVehicleTripOptions'),
+        locationOptions: document.getElementById('locationOptions'),
+        sharedCheckboxes: document.getElementById('sharedCheckboxes'),
+        groupTransportOptions: document.getElementById('groupTransportOptions'),
+        partyQtyGroup: document.getElementById('partyQtyGroup')
+    };
+
+    Object.values(elements).forEach(el => {
+        if (el !== elements.partyQtyGroup) el.style.display = 'none';
+    });
+
+    categorySelect.addEventListener('change', e => {
+        const category = e.target.value;
+        Object.values(elements).forEach(el => {
+            if (el !== elements.partyQtyGroup) el.style.display = 'none';
+        });
+        elements.partyQtyGroup.style.display = 'block';
+
+        if (!category) {
+            conditionalOptions.classList.remove('visible');
+            return;
+        }
+
+        conditionalOptions.classList.add('visible');
+
+        if (category === '05_ton_out_dhaka') {
+            elements.sharedTripOptions.style.display = 'block';
+            elements.sharedCheckboxes.style.display = 'block';
+        } else if (category === 'small_vehicle_dhaka') {
+            elements.smallVehicleTripOptions.style.display = 'block';
+            elements.locationOptions.style.display = 'block';
+            elements.sharedCheckboxes.style.display = 'block';
+        } else if (category === 'big_vehicle_dhaka') {
+            elements.sharedTripOptions.style.display = 'block';
+            elements.locationOptions.style.display = 'block';
+            elements.sharedCheckboxes.style.display = 'block';
+        } else if (category === 'group_transport') {
+            elements.groupTransportOptions.style.display = 'block';
+            elements.partyQtyGroup.style.display = 'none';
+        }
+    });
+
+    document.getElementById('allowanceForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const category = document.getElementById('vehicleCategory').value;
+        if (!category) {
+            alert('Please select a vehicle category.');
+            return;
+        }
+
+        const runKm = parseFloat(document.getElementById('runKm').value);
+        if (isNaN(runKm) || runKm < 0) {
+            alert('Please enter a valid Run KM value.');
+            return;
+        }
+
+        const partyQty = parseInt(document.getElementById('partyQty').value) || 1;
+        let driverAllowance = 0;
+        let helperAllowance = 0;
+
+        switch (category) {
+            case '05_ton_out_dhaka':
+                [driverAllowance, helperAllowance] = calculate05Ton(runKm, partyQty);
+                break;
+            case 'small_vehicle_dhaka':
+                [driverAllowance, helperAllowance] = calculateSmallVehicle(runKm, partyQty);
+                break;
+            case 'big_vehicle_dhaka':
+                [driverAllowance, helperAllowance] = calculateBigVehicle(runKm, partyQty);
+                break;
+            case 'group_transport':
+                [driverAllowance, helperAllowance] = calculateGroupTransport(runKm);
+                break;
+        }
+
+        document.getElementById('driverResult').textContent = `Tk ${driverAllowance.toFixed(2)}`;
+        document.getElementById('helperResult').textContent = `Tk ${helperAllowance.toFixed(2)}`;
+
+        const noHelperChecked = document.getElementById('noHelper').checked;
+        const helperNote = document.getElementById('helperNote');
+        if (category === 'group_transport' && noHelperChecked) {
+            helperNote.style.display = 'block';
+        } else {
+            helperNote.style.display = 'none';
+        }
+
+        document.getElementById('results').classList.remove('hidden');
+    });
+}
+
 window.deleteVehicle = deleteVehicle;
 window.displayVehicleList = displayVehicleList;
 window.deleteStaff = deleteStaff;
