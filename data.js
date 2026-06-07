@@ -196,3 +196,100 @@ export function initializeLocalStorage() {
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem(STORAGE_KEYS.LOGGED_IN_USER); 
 }
+// --- Allowance Calculator Data ---
+export const DATA_05TON_OUT_DHAKA = [
+    { km: 1, driver: 115, helper: 81 }, { km: 21, driver: 130, helper: 91 },
+    { km: 31, driver: 145, helper: 102 }, { km: 41, driver: 155, helper: 109 },
+    { km: 51, driver: 170, helper: 119 }, { km: 61, driver: 185, helper: 130 },
+    { km: 71, driver: 210, helper: 147 }, { km: 81, driver: 235, helper: 164 },
+    { km: 91, driver: 245, helper: 172 }, { km: 101, driver: 260, helper: 182 },
+    { km: 111, driver: 270, helper: 189 }, { km: 121, driver: 280, helper: 196 },
+    { km: 131, driver: 295, helper: 207 }, { km: 141, driver: 310, helper: 217 },
+    { km: 151, driver: 315, helper: 221 }, { km: 161, driver: 325, helper: 228 },
+    { km: 171, driver: 335, helper: 235 }, { km: 181, driver: 350, helper: 245 },
+    { km: 191, driver: 370, helper: 259 }, { km: 201, driver: 380, helper: 266 },
+    { km: 211, driver: 405, helper: 284 }, { km: 221, driver: 440, helper: 308 },
+    { km: 231, driver: 460, helper: 322 }, { km: 241, driver: 515, helper: 361 },
+    { km: 251, driver: 530, helper: 371 }, { km: 261, driver: 540, helper: 378 },
+    { km: 271, driver: 550, helper: 385 }, { km: 281, driver: 570, helper: 399 },
+    { km: 291, driver: 595, helper: 417 }, { km: 301, driver: 630, helper: 441 },
+    { km: 351, driver: 705, helper: 494 }, { km: 401, driver: 830, helper: 581 },
+    { km: 501, driver: 910, helper: 637 }
+];
+
+export const DATA_SMALL_VEHICLE_DHAKA = [
+    { min: 0, max: 20, in_d: 102, in_h: 72, out_d: 96, out_h: 67.2 },
+    { min: 21, max: 30, in_d: 120, in_h: 84, out_d: 114, out_h: 80.4 },
+    { min: 31, max: 40, in_d: 138, in_h: 97.2, out_d: 132, out_h: 92.4 },
+    { min: 41, max: 50, in_d: 156, in_h: 109.2, out_d: 150, out_h: 105.6 },
+    { min: 51, max: 60, in_d: 174, in_h: 122.4, out_d: 168, out_h: 117.6 },
+    { min: 61, max: 70, in_d: 192, in_h: 134.4, out_d: 180, out_h: 126 },
+    { min: 71, max: 80, in_d: 234, in_h: 164.4, out_d: 222, out_h: 156 },
+    { min: 81, max: 90, in_d: 252, in_h: 176.4, out_d: 240, out_h: 168 },
+    { min: 91, max: 100, in_d: 270, in_h: 189.6, out_d: 252, out_h: 176.4 },
+    { min: 101, max: 110, in_d: 288, in_h: 201.6, out_d: 276, out_h: 193.2 },
+    { min: 111, max: 120, in_d: 306, in_h: 214.8, out_d: 294, out_h: 206.4 },
+    { min: 121, max: 130, in_d: 330, in_h: 231.6, out_d: 318, out_h: 223.2 },
+    { min: 131, max: 140, in_d: 342, in_h: 240, out_d: 330, out_h: 231.6 },
+    { min: 141, max: 150, in_d: 366, in_h: 256.8, out_d: 354, out_h: 248.4 },
+    { min: 151, max: 170, in_d: 372, in_h: 260.4, out_d: 360, out_h: 252 },
+    { min: 171, max: 180, in_d: 384, in_h: 268.8, out_d: 372, out_h: 260.4 },
+    { min: 181, max: 190, in_d: 402, in_h: 282, out_d: 390, out_h: 273.6 },
+    { min: 191, max: 200, in_d: 420, in_h: 294, out_d: 408, out_h: 285.6 }
+];
+
+export const DATA_BIG_VEHICLE_DHAKA = [
+    { min: 0.1, max: 20, in_d: 144, in_h: 100.8, out_d: 138, out_h: 97.2 },
+    { min: 21, max: 30, in_d: 162, in_h: 112.8, out_d: 156, out_h: 109.2 },
+    { min: 31, max: 40, in_d: 180, in_h: 126, out_d: 174, out_h: 122.4 },
+    { min: 41, max: 50, in_d: 198, in_h: 139.2, out_d: 186, out_h: 130.8 },
+    { min: 51, max: 60, in_d: 210, in_h: 147.6, out_d: 204, out_h: 142.8 },
+    { min: 61, max: 70, in_d: 234, in_h: 164.4, out_d: 222, out_h: 156 },
+    { min: 71, max: 80, in_d: 270, in_h: 189.6, out_d: 252, out_h: 176.4 },
+    { min: 81, max: 90, in_d: 300, in_h: 210, out_d: 282, out_h: 196.8 },
+    { min: 91, max: 100, in_d: 312, in_h: 218.4, out_d: 294, out_h: 206.4 },
+    { min: 101, max: 110, in_d: 336, in_h: 235.2, out_d: 312, out_h: 218.4 },
+    { min: 111, max: 120, in_d: 348, in_h: 243.6, out_d: 324, out_h: 226.8 },
+    { min: 121, max: 130, in_d: 372, in_h: 260.4, out_d: 336, out_h: 235.2 },
+    { min: 131, max: 140, in_d: 384, in_h: 268.8, out_d: 354, out_h: 248.4 },
+    { min: 141, max: 150, in_d: 396, in_h: 277.2, out_d: 372, out_h: 260.4 },
+    { min: 151, max: 160, in_d: 378, in_h: 265.2, out_d: 378, out_h: 265.2 },
+    { min: 161, max: 170, in_d: 402, in_h: 282, out_d: 390, out_h: 273.6 },
+    { min: 171, max: 180, in_d: 414, in_h: 290.4, out_d: 402, out_h: 282 },
+    { min: 181, max: 190, in_d: 432, in_h: 302.4, out_d: 420, out_h: 294 },
+    { min: 191, max: 200, in_d: 456, in_h: 319.2, out_d: 444, out_h: 310.8 },
+    { min: 201, max: 210, in_d: 468, in_h: 327.6, out_d: 456, out_h: 319.2 },
+    { min: 211, max: 220, in_d: 498, in_h: 349.2, out_d: 486, out_h: 340.8 },
+    { min: 221, max: 230, in_d: 540, in_h: 378, out_d: 528, out_h: 369.6 },
+    { min: 231, max: 240, in_d: 564, in_h: 394.8, out_d: 552, out_h: 386.4 },
+    { min: 241, max: 250, in_d: 630, in_h: 441.6, out_d: 618, out_h: 433.2 },
+    { min: 251, max: 260, in_d: 648, in_h: 453.6, out_d: 636, out_h: 445.2 },
+    { min: 261, max: 270, in_d: 660, in_h: 462, out_d: 648, out_h: 453.6 },
+    { min: 271, max: 280, in_d: 672, in_h: 470.4, out_d: 660, out_h: 462 },
+    { min: 281, max: 290, in_d: 696, in_h: 487.2, out_d: 684, out_h: 478.8 },
+    { min: 291, max: 300, in_d: 726, in_h: 508.8, out_d: 714, out_h: 500.4 },
+    { min: 301, max: 350, in_d: 768, in_h: 537.6, out_d: 756, out_h: 529.2 },
+    { min: 351, max: 400, in_d: 858, in_h: 601.2, out_d: 846, out_h: 592.8 },
+    { min: 401, max: 500, in_d: 1008, in_h: 705.6, out_d: 996, out_h: 697.2 },
+    { min: 501, max: Infinity, in_d: 1104, in_h: 772.8, out_d: 1092, out_h: 764.4 }
+];
+
+export const DATA_GROUP_TRANSPORT = [
+    { min: 0, max: 10, driver: 85, helper: 60 }, { min: 11, max: 20, driver: 100, helper: 70 },
+    { min: 21, max: 30, driver: 100, helper: 70 }, { min: 31, max: 40, driver: 100, helper: 70 },
+    { min: 41, max: 110, driver: 150, helper: 105 }, { min: 111, max: 120, driver: 155, helper: 109 },
+    { min: 121, max: 130, driver: 160, helper: 112 }, { min: 131, max: 140, driver: 165, helper: 115 },
+    { min: 141, max: 150, driver: 170, helper: 119 }, { min: 151, max: 160, driver: 175, helper: 123 },
+    { min: 161, max: 170, driver: 180, helper: 126 }, { min: 171, max: 180, driver: 195, helper: 137 },
+    { min: 181, max: 190, driver: 205, helper: 143 }, { min: 191, max: 200, driver: 215, helper: 151 },
+    { min: 201, max: 210, driver: 225, helper: 158 }, { min: 211, max: 220, driver: 240, helper: 168 },
+    { min: 221, max: 230, driver: 250, helper: 175 }, { min: 231, max: 250, driver: 270, helper: 189 },
+    { min: 251, max: 260, driver: 280, helper: 196 }, { min: 261, max: 280, driver: 305, helper: 213 },
+    { min: 281, max: 300, driver: 330, helper: 231 }, { min: 301, max: 320, driver: 350, helper: 245 },
+    { min: 321, max: 340, driver: 362, helper: 253 }, { min: 341, max: 360, driver: 375, helper: 263 },
+    { min: 361, max: 380, driver: 380, helper: 266 }, { min: 381, max: 400, driver: 385, helper: 270 },
+    { min: 401, max: 440, driver: 390, helper: 273 }, { min: 441, max: 480, driver: 420, helper: 294 },
+    { min: 481, max: 500, driver: 425, helper: 298 }, { min: 501, max: 530, driver: 450, helper: 315 },
+    { min: 531, max: 560, driver: 470, helper: 329 }, { min: 561, max: 590, driver: 480, helper: 336 },
+    { min: 591, max: 650, driver: 560, helper: 392 }, { min: 651, max: 800, driver: 700, helper: 490 }
+];
